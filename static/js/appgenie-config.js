@@ -7,5 +7,5 @@ window.AppGenieConfig = {
   // The password for the build server lives in the proxy, never here.
   // Leave it empty and Build answers with a clear "no build server
   // configured" message; everything else still works.
-  BUILD_PROXY_URL: ""
+  BUILD_PROXY_URL: "https://riaddeveloper-appgenie-build.hf.space"
 };

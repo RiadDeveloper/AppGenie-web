@@ -647,9 +647,11 @@
     gate = document.createElement('div');
     gate.style.cssText = 'position:fixed;inset:0;z-index:100000;' +
       'background:#f8fafc;display:flex;align-items:center;' +
-      'justify-content:center;font-family:sans-serif';
+      'justify-content:center;font-family:sans-serif;height:100dvh;' +
+      'box-sizing:border-box;padding:16px';
     gate.innerHTML =
-      '<div style="text-align:center;max-width:360px;padding:32px;' +
+      '<div style="text-align:center;width:100%;max-width:360px;padding:32px;' +
+      'box-sizing:border-box;margin:auto;' +
       'background:#fff;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.12)">' +
       '<img src="static/images/appgenie_logo.png" alt="AppGenie" ' +
       'style="width:72px;height:72px;object-fit:contain">' +

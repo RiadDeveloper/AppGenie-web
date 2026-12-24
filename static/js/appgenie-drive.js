@@ -187,18 +187,15 @@
     return tokenClient;
   }
 
-  // ---- redirect sign-in (phones) -----------------------------------------
-  // Phone browsers keep blocking the GIS popup, so on touch devices the
-  // button navigates this same tab to Google and Google sends the user
+  // ---- redirect sign-in (every device) -----------------------------------
+  // Browsers keep blocking the GIS popup (phones especially, and touch
+  // detection misses desktop-mode phones), so the button always
+  // navigates this same tab to Google and Google sends the user
   // straight back here with the access token in the URL fragment. No
-  // popup, nothing for the browser to block. Desktop keeps the popup.
+  // popup, nothing for the browser to block. The popup below is only a
+  // fallback for plain-http local development, where Google accepts
+  // no https redirect URI.
   var STATE_KEY = 'appgenie.drive.oauthState';
-
-  function isTouchDevice() {
-    return (window.matchMedia &&
-        window.matchMedia('(pointer: coarse)').matches) ||
-      /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-  }
 
   function redirectUri() {
     var path = window.location.pathname.replace(/index\.html$/, '');
@@ -294,9 +291,11 @@
         'Google Drive is not configured yet (no client ID).'));
     }
     if (tokenValid()) return Promise.resolve(accessToken);
-    // Phones: same-tab redirect, no popup to block. Only over https,
-    // since Google only accepts registered https redirect URIs here.
-    if (isTouchDevice() && window.location.protocol === 'https:') {
+    // Every device: same-tab redirect, no popup to block and no touch
+    // detection to miss. Only over https, since Google only accepts
+    // registered https redirect URIs here; plain-http localhost falls
+    // through to the popup fallback below.
+    if (window.location.protocol === 'https:') {
       return connectByRedirect();
     }
     // Phone Chrome only allows the popup when it opens synchronously

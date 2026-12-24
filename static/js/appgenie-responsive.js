@@ -1,7 +1,7 @@
 /*
  * AppGenie phone drawers.
  *
- * On narrow screens (<= 768px) the Designer's side panels become
+ * On phone-sized screens the Designer's side panels become
  * drawers (see appgenie-responsive.css). This script adds the small
  * arrow tabs on the screen edges that open and close them: Palette
  * from the left, Components / Properties / AI Agent from the right.
@@ -26,8 +26,13 @@
   var scrim = null;
   var built = false;
 
+  // Same query as appgenie-responsive.css. Width alone misses phones
+  // in desktop-site mode (they report a ~980px viewport), so coarse
+  // touch pointers count as phone layout up to 1400px too.
   function isPhone() {
-    return window.matchMedia('(max-width: 768px)').matches;
+    return window.matchMedia(
+      '(max-width: 1100px), (pointer: coarse) and (max-width: 1400px)'
+    ).matches;
   }
 
   function editorVisible() {

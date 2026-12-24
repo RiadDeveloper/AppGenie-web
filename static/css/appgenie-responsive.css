@@ -1,5 +1,12 @@
 /*
- * AppGenie phone layout (<= 768px).
+ * AppGenie phone layout.
+ *
+ * The breakpoint is not width alone: a phone browser in desktop-site
+ * mode reports a ~980px layout viewport, so a plain max-width:768px
+ * query never matched there and the squeezed desktop columns stayed.
+ * The drawer layout now applies up to 1100px wide, and on any coarse
+ * (touch) pointer up to 1400px, which covers desktop-mode phones and
+ * tablets while real desktops (fine pointer, wide) keep the columns.
  *
  * The Designer keeps its desktop columns on wide screens. On a phone
  * the Viewer takes the whole width and the side panels become drawers:
@@ -13,7 +20,7 @@
  * the body classes this file keys off.
  */
 
-@media (max-width: 768px) {
+@media (max-width: 1100px), (pointer: coarse) and (max-width: 1400px) {
 
   /* ---- frame ---------------------------------------------------- */
   .ode-DeckPanel { padding: 0; }

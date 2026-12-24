@@ -128,56 +128,66 @@
   /* Phone mock: never wider than the screen. */
   .ode-SimpleMockForm { max-width: calc(100vw - 24px); }
 
-  /* Kodular-style arrow tab on each panel's edge: the strip itself
-     is invisible, only a small grey rounded tab sits at mid height
-     with a tiny chevron in it. No coloured strip. The tab rides the
-     panel edge; closed, it is all that remains of the panel. */
+  /* Kodular-style arrow tab on each panel's edge: a small grey
+     rounded tab at mid height with a chevron in it. No coloured
+     strip. The tab rides the panel edge; closed, it is all that
+     remains of the panel, so it must stay clearly visible and easy
+     to tap in both states - a phone in desktop-site mode scales
+     the page down, so the tab is sized generously (30px wide,
+     88px tall) with a mid-grey fill that reads against white. */
   .ag-panel-arrow {
-    flex: 0 0 16px;
-    width: 16px;
-    height: 100%;
+    display: block !important;
+    flex: 0 0 30px;
+    width: 30px;
+    min-width: 30px;
+    align-self: stretch;
+    min-height: 160px;
     padding: 0;
+    margin: 0;
     border: none;
     background: transparent;
     cursor: pointer;
     position: relative;
+    z-index: 60;
+    visibility: visible;
+    opacity: 1;
     -webkit-tap-highlight-color: transparent;
   }
   .ag-arrow-handle {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: 16px;
-    height: 48px;
+    width: 30px;
+    height: 88px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #e9e9ee;
-    border: 1px solid #d2d2da;
-    color: #5a5a66;
-    font: 600 13px/1 sans-serif;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, .14);
+    background: #c9c9d6;
+    border: 1px solid #9494a6;
+    color: #26262f;
+    font: 700 22px/1 sans-serif;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .28);
     transition: background .15s ease, color .15s ease;
   }
   /* Tab rounds away from its panel, like Kodular's. */
   .ag-arrow-left .ag-arrow-handle {
     left: 0;
     border-left: none;
-    border-radius: 0 8px 8px 0;
+    border-radius: 0 10px 10px 0;
   }
   .ag-arrow-right .ag-arrow-handle {
     right: 0;
     border-right: none;
-    border-radius: 8px 0 0 8px;
+    border-radius: 10px 0 0 10px;
   }
   .ag-panel-arrow:hover .ag-arrow-handle,
   .ag-panel-arrow:active .ag-arrow-handle {
-    background: #dcdce4;
-    color: #33333d;
+    background: #b4b4c6;
+    color: #17171f;
   }
   .ag-panel-arrow.ag-open .ag-arrow-handle {
-    background: #e0e0e8;
-    color: #44444f;
+    background: #bcbccb;
+    color: #26262f;
   }
   .ag-panel-arrow:focus-visible { outline: none; }
   .ag-panel-arrow:focus-visible .ag-arrow-handle {

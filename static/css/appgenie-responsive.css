@@ -84,7 +84,7 @@
    * Tapping the arrow collapses the panel to nothing and the Viewer
    * takes the space; tapping again brings the panel back and the
    * Viewer shrinks. No overlay, no backdrop, no floating tabs.
-   * One panel open at a time on a phone. */
+   * Panels are independent: opening one never closes another. */
   .ode-WorkColumns { overflow: hidden; }
   .viewer-box-wrapper {
     min-width: 0 !important;
@@ -99,7 +99,7 @@
     flex: 0 0 auto !important;
     width: 0 !important;
     min-width: 0 !important;
-    max-width: min(72vw, 300px);
+    max-width: min(60vw, 260px);
     overflow: hidden;
     transition: width .28s ease;
   }
@@ -107,7 +107,7 @@
   body.ag-components-open .ode-StructureAndAssets,
   body.ag-properties-open .properties-box-wrapper,
   body.ag-agent-open .agent-chat-panel-wrapper {
-    width: min(72vw, 300px) !important;
+    width: min(60vw, 260px) !important;
   }
   /* Panel content keeps its natural width while the column animates,
      so it slides instead of squashing. */
@@ -115,8 +115,8 @@
   .ode-StructureAndAssets > *,
   .properties-box-wrapper > *,
   .agent-chat-panel-wrapper > * {
-    width: min(72vw, 300px);
-    min-width: min(72vw, 300px);
+    width: min(60vw, 260px);
+    min-width: min(60vw, 260px);
     height: 100%;
   }
   .ode-StructureAndAssets > * { flex: 1 1 0; min-height: 0; }
@@ -128,28 +128,62 @@
   /* Phone mock: never wider than the screen. */
   .ode-SimpleMockForm { max-width: calc(100vw - 24px); }
 
-  /* Arrow strip on each panel's edge, in the row itself. Closed, it
-     is all that remains of the panel; open, it rides the panel edge
-     and the arrow points back. */
+  /* Kodular-style arrow tab on each panel's edge: the strip itself
+     is invisible, only a small grey rounded tab sits at mid height
+     with a tiny chevron in it. No coloured strip. The tab rides the
+     panel edge; closed, it is all that remains of the panel. */
   .ag-panel-arrow {
-    flex: 0 0 18px;
-    width: 18px;
+    flex: 0 0 16px;
+    width: 16px;
     height: 100%;
     padding: 0;
     border: none;
-    border-left: 1px solid rgba(30, 20, 70, .18);
-    border-right: 1px solid rgba(30, 20, 70, .18);
-    background: #ece9f7;
-    color: #463a7d;
-    font: 700 15px/1 sans-serif;
+    background: transparent;
     cursor: pointer;
+    position: relative;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ag-arrow-handle {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 48px;
     display: flex;
     align-items: center;
     justify-content: center;
-    -webkit-tap-highlight-color: transparent;
+    background: #e9e9ee;
+    border: 1px solid #d2d2da;
+    color: #5a5a66;
+    font: 600 13px/1 sans-serif;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .14);
+    transition: background .15s ease, color .15s ease;
   }
-  .ag-panel-arrow:active { background: #d9d2f0; }
-  .ag-panel-arrow.ag-open { background: #5c4a9c; color: #fff; }
+  /* Tab rounds away from its panel, like Kodular's. */
+  .ag-arrow-left .ag-arrow-handle {
+    left: 0;
+    border-left: none;
+    border-radius: 0 8px 8px 0;
+  }
+  .ag-arrow-right .ag-arrow-handle {
+    right: 0;
+    border-right: none;
+    border-radius: 8px 0 0 8px;
+  }
+  .ag-panel-arrow:hover .ag-arrow-handle,
+  .ag-panel-arrow:active .ag-arrow-handle {
+    background: #dcdce4;
+    color: #33333d;
+  }
+  .ag-panel-arrow.ag-open .ag-arrow-handle {
+    background: #e0e0e8;
+    color: #44444f;
+  }
+  .ag-panel-arrow:focus-visible { outline: none; }
+  .ag-panel-arrow:focus-visible .ag-arrow-handle {
+    outline: 2px solid #8a8a99;
+    outline-offset: 1px;
+  }
 
   /* ---- project list, dialogs, menus ------------------------------ */
   .ode-ProjectTable .ode-ProjectRowList .ode-ProjectRow-cover {

@@ -8,8 +8,9 @@
  * script inserts those arrow strips next to their panels inside
  * .ode-WorkColumns and toggles the body classes the CSS keys off.
  * Tapping an arrow collapses its panel and the Viewer takes the
- * space; tapping again brings the panel back. One panel open at a
- * time. No overlay, no backdrop.
+ * space; tapping again brings the panel back. Panels are fully
+ * independent: opening one never closes another. No overlay, no
+ * backdrop.
  *
  * Desktop widths never see the strips (CSS hides them) and no body
  * class is left behind there.
@@ -20,7 +21,7 @@
   var PANELS = [
     { id: 'palette', label: 'Palette', selector: '.palette-box-wrapper',
       after: true, openArrow: '›', closeArrow: '‹' },
-    { id: 'components', label: 'Components', selector: '.ode-StructureAndAssets',
+    { id: 'components', label: 'All Components', selector: '.ode-StructureAndAssets',
       after: false, openArrow: '‹', closeArrow: '›' },
     { id: 'properties', label: 'Properties', selector: '.properties-box-wrapper',
       after: false, openArrow: '‹', closeArrow: '›' },
@@ -46,11 +47,10 @@
     syncArrows();
   }
 
+  // Each panel toggles on its own. Opening one must never close
+  // another; the user decides which panels stay open.
   function toggle(id) {
-    var cls = 'ag-' + id + '-open';
-    var opening = !document.body.classList.contains(cls);
-    closeAll(id);
-    document.body.classList.toggle(cls, opening);
+    document.body.classList.toggle('ag-' + id + '-open');
     syncArrows();
   }
 
@@ -61,9 +61,10 @@
       if (!arrow) return;
       var open = document.body.classList.contains('ag-' + p.id + '-open');
       arrow.classList.toggle('ag-open', open);
-      arrow.textContent = open ? p.closeArrow : p.openArrow;
+      var handle = arrow.querySelector('.ag-arrow-handle');
+      if (handle) handle.textContent = open ? p.closeArrow : p.openArrow;
       arrow.setAttribute('aria-expanded', open ? 'true' : 'false');
-      arrow.title = (open ? 'Close ' : 'Open ') + p.label;
+      arrow.title = p.label;
     });
   }
 
@@ -82,10 +83,15 @@
       if (existing) existing.remove();
       var arrow = document.createElement('button');
       arrow.type = 'button';
-      arrow.className = 'ag-panel-arrow';
+      arrow.className = 'ag-panel-arrow ' +
+        (p.after ? 'ag-arrow-left' : 'ag-arrow-right');
       arrow.setAttribute('data-panel', p.id);
       arrow.setAttribute('aria-label', p.label + ' panel');
-      arrow.textContent = p.openArrow;
+      arrow.title = p.label;
+      var handle = document.createElement('span');
+      handle.className = 'ag-arrow-handle';
+      handle.textContent = p.openArrow;
+      arrow.appendChild(handle);
       arrow.addEventListener('click', function () { toggle(p.id); });
       if (p.after) {
         panel.parentElement.insertBefore(arrow, panel.nextSibling);

@@ -9,16 +9,18 @@
  * tablets while real desktops (fine pointer, wide) keep the columns.
  *
  * The Designer keeps its desktop columns on wide screens. On a phone
- * the Viewer takes the whole width and the side panels become drawers:
- * Palette slides in from the left, Components / Properties / AI Agent
- * slide in from the right, each opened and closed with the small arrow
- * tab on the screen edge (the pattern phone builders use: open a
- * panel, work, close it, the Viewer gets its space back).
+ * the side panels collapse inline, Kodular-style: Palette on the
+ * left, Components / Properties / AI Agent on the right, each with a
+ * small arrow strip on its edge. Arrow tap collapses the panel and
+ * the Viewer takes the space; tap again and the panel returns.
  *
  * Everything here is scoped to the media query, so desktop layout is
- * untouched. appgenie-responsive.js adds the arrow tabs and toggles
+ * untouched. appgenie-responsive.js adds the arrow strips and toggles
  * the body classes this file keys off.
  */
+
+/* Arrow strips exist only in the phone layout below. */
+.ag-panel-arrow { display: none; }
 
 @media (max-width: 1100px), (pointer: coarse) and (max-width: 1400px) {
 
@@ -74,11 +76,18 @@
   .ya-Toolbar-dashboard .center,
   .ya-Toolbar-dashboard .right { flex: 1 1 auto; }
 
-  /* ---- work columns: Viewer full width, panels are drawers ------ */
+  /* ---- work columns: inline collapsible panels ------------------
+   * Kodular-style, exactly as the reference videos show: the panels
+   * sit IN the row beside the Viewer, never over it. Each panel has
+   * a narrow arrow strip on its edge (added by
+   * appgenie-responsive.js, in flow inside .ode-WorkColumns).
+   * Tapping the arrow collapses the panel to nothing and the Viewer
+   * takes the space; tapping again brings the panel back and the
+   * Viewer shrinks. No overlay, no backdrop, no floating tabs.
+   * One panel open at a time on a phone. */
   .ode-WorkColumns { overflow: hidden; }
   .viewer-box-wrapper {
     min-width: 0 !important;
-    width: 100% !important;
     flex: 1 1 auto !important;
   }
   .viewer-box-body { padding: 4px !important; }
@@ -87,37 +96,29 @@
   .ode-StructureAndAssets,
   .properties-box-wrapper,
   .agent-chat-panel-wrapper {
-    position: fixed !important;
-    top: 0;
-    bottom: 0;
-    height: 100dvh !important;
-    width: min(84vw, 320px) !important;
-    max-width: 320px;
-    z-index: 90000;
-    background: #fff;
-    box-shadow: 0 0 28px rgba(30, 20, 70, .35);
-    transition: transform .28s ease;
-    will-change: transform;
+    flex: 0 0 auto !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: min(72vw, 300px);
+    overflow: hidden;
+    transition: width .28s ease;
   }
-  .palette-box-wrapper {
-    left: 0;
-    transform: translateX(-106%);
+  body.ag-palette-open .palette-box-wrapper,
+  body.ag-components-open .ode-StructureAndAssets,
+  body.ag-properties-open .properties-box-wrapper,
+  body.ag-agent-open .agent-chat-panel-wrapper {
+    width: min(72vw, 300px) !important;
   }
-  .ode-StructureAndAssets,
-  .properties-box-wrapper,
-  .agent-chat-panel-wrapper {
-    right: 0;
-    transform: translateX(106%);
-  }
-  body.ag-palette-open .palette-box-wrapper { transform: translateX(0); }
-  body.ag-components-open .ode-StructureAndAssets { transform: translateX(0); }
-  body.ag-properties-open .properties-box-wrapper { transform: translateX(0); }
-  body.ag-agent-open .agent-chat-panel-wrapper { transform: translateX(0); }
-
-  /* Drawer inner boxes fill the drawer. */
+  /* Panel content keeps its natural width while the column animates,
+     so it slides instead of squashing. */
   .palette-box-wrapper > *,
+  .ode-StructureAndAssets > *,
   .properties-box-wrapper > *,
-  .agent-chat-panel-wrapper > * { height: 100%; }
+  .agent-chat-panel-wrapper > * {
+    width: min(72vw, 300px);
+    min-width: min(72vw, 300px);
+    height: 100%;
+  }
   .ode-StructureAndAssets > * { flex: 1 1 0; min-height: 0; }
   .properties-box-caption { max-width: 220px; }
 
@@ -127,78 +128,28 @@
   /* Phone mock: never wider than the screen. */
   .ode-SimpleMockForm { max-width: calc(100vw - 24px); }
 
-  /* ---- edge arrow tabs (added by appgenie-responsive.js) -------- */
-  .ag-edge-tab {
-    position: fixed;
-    z-index: 90001;
-    width: 26px;
-    min-height: 76px;
-    padding: 8px 0;
+  /* Arrow strip on each panel's edge, in the row itself. Closed, it
+     is all that remains of the panel; open, it rides the panel edge
+     and the arrow points back. */
+  .ag-panel-arrow {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 100%;
+    padding: 0;
     border: none;
-    background: #5c4a9c;
-    color: #fff;
-    font: 600 11px/1.25 sans-serif;
-    letter-spacing: .04em;
+    border-left: 1px solid rgba(30, 20, 70, .18);
+    border-right: 1px solid rgba(30, 20, 70, .18);
+    background: #ece9f7;
+    color: #463a7d;
+    font: 700 15px/1 sans-serif;
     cursor: pointer;
-    box-shadow: 0 2px 10px rgba(30, 20, 70, .35);
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    transition: left .28s ease, right .28s ease, background .2s ease;
     -webkit-tap-highlight-color: transparent;
   }
-  .ag-edge-tab .ag-edge-arrow { font-size: 16px; line-height: 1; }
-  .ag-edge-tab .ag-edge-label {
-    writing-mode: vertical-rl;
-    text-orientation: mixed;
-  }
-  .ag-edge-tab-left {
-    left: 0;
-    top: 42%;
-    transform: translateY(-50%);
-    border-radius: 0 12px 12px 0;
-  }
-  .ag-edge-tab-right {
-    right: 0;
-    border-radius: 12px 0 0 12px;
-  }
-  .ag-edge-tab[data-panel="components"] { top: 34%; transform: translateY(-50%); }
-  .ag-edge-tab[data-panel="properties"] { top: 56%; transform: translateY(-50%); }
-  .ag-edge-tab[data-panel="agent"] { top: 78%; transform: translateY(-50%); }
-
-  /* When its drawer is open the tab rides the drawer's edge and the
-     arrow points back, so the same tap closes it. */
-  body.ag-palette-open .ag-edge-tab-left { left: min(84vw, 320px); }
-  body.ag-components-open .ag-edge-tab[data-panel="components"],
-  body.ag-properties-open .ag-edge-tab[data-panel="properties"],
-  body.ag-agent-open .ag-edge-tab[data-panel="agent"] {
-    right: min(84vw, 320px);
-  }
-  .ag-edge-tab.ag-open { background: #463a7d; }
-
-  /* Dimmed backdrop behind an open drawer; tap closes. */
-  .ag-scrim {
-    position: fixed;
-    inset: 0;
-    z-index: 89999;
-    background: rgba(20, 14, 45, .45);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .28s ease;
-  }
-  body.ag-palette-open .ag-scrim,
-  body.ag-components-open .ag-scrim,
-  body.ag-properties-open .ag-scrim,
-  body.ag-agent-open .ag-scrim {
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  /* Tabs only make sense inside the editor; the JS hides them on the
-     project list and while the login gate is up. */
-  .ag-edge-tab.ag-hidden, .ag-scrim.ag-hidden { display: none !important; }
+  .ag-panel-arrow:active { background: #d9d2f0; }
+  .ag-panel-arrow.ag-open { background: #5c4a9c; color: #fff; }
 
   /* ---- project list, dialogs, menus ------------------------------ */
   .ode-ProjectTable .ode-ProjectRowList .ode-ProjectRow-cover {

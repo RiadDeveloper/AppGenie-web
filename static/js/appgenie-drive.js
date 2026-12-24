@@ -785,7 +785,7 @@
     // Signing in connects their Drive at the same time, so projects are
     // backed up to their own Drive from the first save.
     gate = document.createElement('div');
-    gate.style.cssText = 'position:fixed;inset:0;z-index:100000;' +
+    gate.style.cssText = 'position:fixed;inset:0;z-index:2147483647;' +
       'background:#f8fafc;display:flex;align-items:center;' +
       'justify-content:center;font-family:sans-serif;height:100dvh;' +
       'box-sizing:border-box;padding:16px';
@@ -799,17 +799,32 @@
       '<p style="color:#5f6368;font-size:14px;line-height:1.5;margin:0 0 24px">' +
       'Sign in with your Google account. Your projects are saved in ' +
       'your own Google Drive.</p>' +
-      '<button type="button" id="appgenie-google-login" ' +
-      'style="width:100%;padding:12px;border-radius:24px;border:1px solid #dadce0;' +
+      // A plain link, not a JS button: even if a script above dies or
+      // an invisible GWT overlay eats clicks, tapping this navigates
+      // straight to Google. href is filled in right after insertion.
+      '<a id="appgenie-google-login" href="#" ' +
+      'style="display:block;width:100%;padding:12px;border-radius:24px;' +
+      'border:1px solid #dadce0;box-sizing:border-box;text-decoration:none;' +
       'background:#fff;color:#3c4043;font-size:15px;cursor:pointer">' +
-      'Sign in with Google</button>' +
+      'Sign in with Google</a>' +
       '<p id="appgenie-login-status" style="color:#b3261e;font-size:13px;' +
       'min-height:18px;margin:12px 0 0"></p></div>';
     document.body.appendChild(gate);
-    gate.querySelector('#appgenie-google-login')
-      .addEventListener('click', function () {
-        connect().catch(function () { /* status line shows the reason */ });
-      });
+    var loginLink = gate.querySelector('#appgenie-google-login');
+    if (CLIENT_ID && window.location.protocol === 'https:') {
+      loginLink.href = buildAuthUrl();
+    }
+    loginLink.addEventListener('click', function (ev) {
+      if (window.location.protocol === 'https:' && CLIENT_ID) {
+        // Let the plain link navigate; just show progress. Refresh the
+        // href so the state value is the one stored for this attempt.
+        loginLink.href = buildAuthUrl();
+        setState('connecting');
+        return;
+      }
+      ev.preventDefault();
+      connect().catch(function () { /* status line shows the reason */ });
+    });
     renderButton();
   }
 
@@ -842,7 +857,8 @@
         loginBtn.textContent = state === 'connecting'
           ? 'Connecting…' : (message && state !== 'connected'
             ? 'Try again: Sign in with Google' : 'Sign in with Google');
-        loginBtn.disabled = state === 'connecting';
+        loginBtn.style.pointerEvents =
+          state === 'connecting' ? 'none' : 'auto';
       }
       var loginStatus = gate.querySelector('#appgenie-login-status');
       if (loginStatus) {

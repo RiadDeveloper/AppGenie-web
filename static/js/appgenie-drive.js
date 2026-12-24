@@ -187,6 +187,102 @@
     return tokenClient;
   }
 
+  // ---- redirect sign-in (phones) -----------------------------------------
+  // Phone browsers keep blocking the GIS popup, so on touch devices the
+  // button navigates this same tab to Google and Google sends the user
+  // straight back here with the access token in the URL fragment. No
+  // popup, nothing for the browser to block. Desktop keeps the popup.
+  var STATE_KEY = 'appgenie.drive.oauthState';
+
+  function isTouchDevice() {
+    return (window.matchMedia &&
+        window.matchMedia('(pointer: coarse)').matches) ||
+      /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+  }
+
+  function redirectUri() {
+    var path = window.location.pathname.replace(/index\.html$/, '');
+    if (path.charAt(path.length - 1) !== '/') path += '/';
+    return window.location.origin + path;
+  }
+
+  function buildAuthUrl() {
+    var stateValue = Math.random().toString(36).slice(2) +
+      Math.random().toString(36).slice(2);
+    try { sessionStorage.setItem(STATE_KEY, stateValue); } catch (e) {}
+    var params = [
+      'client_id=' + encodeURIComponent(CLIENT_ID),
+      'redirect_uri=' + encodeURIComponent(redirectUri()),
+      'response_type=token',
+      'scope=' + encodeURIComponent(SCOPE_APPDATA + ' ' + SCOPE_FILE),
+      'include_granted_scopes=true',
+      'prompt=select_account',
+      'state=' + encodeURIComponent(stateValue)
+    ];
+    return 'https://accounts.google.com/o/oauth2/v2/auth?' +
+      params.join('&');
+  }
+
+  function connectByRedirect() {
+    setState('connecting');
+    window.location.assign(buildAuthUrl());
+    // The page is leaving; this promise never settles here. On return,
+    // handleRedirectFragment() picks the token up.
+    return new Promise(function () {});
+  }
+
+  // On return from Google the fragment looks like
+  // #access_token=...&token_type=Bearer&expires_in=3599&scope=...&state=...
+  // (or #error=...). Take the token, then wipe the fragment from the
+  // address bar so it never sits in history or gets shared by accident.
+  function handleRedirectFragment() {
+    var hash = window.location.hash || '';
+    if (hash.indexOf('access_token=') === -1 &&
+        hash.indexOf('error=') === -1) return false;
+    var params = {};
+    hash.slice(1).split('&').forEach(function (pair) {
+      var i = pair.indexOf('=');
+      if (i > 0) {
+        params[decodeURIComponent(pair.slice(0, i))] =
+          decodeURIComponent(pair.slice(i + 1).replace(/\+/g, ' '));
+      }
+    });
+    try {
+      window.history.replaceState(null, '',
+        window.location.pathname + window.location.search);
+    } catch (e) { window.location.hash = ''; }
+    var expectedState = null;
+    try {
+      expectedState = sessionStorage.getItem(STATE_KEY);
+      sessionStorage.removeItem(STATE_KEY);
+    } catch (e) {}
+    if (params.error) {
+      setState('disconnected', 'Google sign-in was not completed (' +
+        params.error + '). Tap "Sign in with Google" to try again.');
+      return true;
+    }
+    if (expectedState && params.state !== expectedState) {
+      setState('disconnected', 'Google sign-in could not be verified. ' +
+        'Tap "Sign in with Google" to try again.');
+      return true;
+    }
+    if (!params.access_token) return false;
+    var scopes = params.scope || '';
+    if (scopes && scopes.indexOf(SCOPE_APPDATA) === -1) {
+      setState('disconnected',
+        'Drive access was not granted, so projects cannot sync. ' +
+        'Sign in again and allow access to the app folder.');
+      return true;
+    }
+    accessToken = params.access_token;
+    tokenExpiresAt = Date.now() +
+      (Number(params.expires_in) || 3600) * 1000;
+    grantedScopes = scopes || (SCOPE_APPDATA + ' ' + SCOPE_FILE);
+    saveToken();
+    setState('connected');
+    return true;
+  }
+
   // Must be called from a user gesture (button click) — GIS popup rules.
   // prompt:'' skips account chooser/consent when already granted, which is
   // what makes Reconnect a single click most of the time. After a blocked
@@ -198,6 +294,11 @@
         'Google Drive is not configured yet (no client ID).'));
     }
     if (tokenValid()) return Promise.resolve(accessToken);
+    // Phones: same-tab redirect, no popup to block. Only over https,
+    // since Google only accepts registered https redirect URIs here.
+    if (isTouchDevice() && window.location.protocol === 'https:') {
+      return connectByRedirect();
+    }
     // Phone Chrome only allows the popup when it opens synchronously
     // inside the tap. Loading the GIS script after the tap (the old
     // flow) loses that gesture and the popup is silently blocked, so
@@ -601,6 +702,10 @@
   // Only requested when the user explicitly exports, keeping the first
   // consent screen to the single appdata scope.
   function exportToDrive(projectName, base64) {
+    // Redirect sign-in already grants drive.file, so no second popup.
+    if (tokenValid() && grantedScopes.indexOf(SCOPE_FILE) !== -1) {
+      return uploadExport(projectName, base64);
+    }
     return loadGis().then(function () {
       return new Promise(function (resolve, reject) {
         var client = window.google.accounts.oauth2.initTokenClient({
@@ -627,7 +732,10 @@
         });
         client.requestAccessToken({ prompt: '' });
       });
-    }).then(function () {
+    }).then(function () { return uploadExport(projectName, base64); });
+  }
+
+  function uploadExport(projectName, base64) {
       var boundary = 'appgenie-' + Math.random().toString(36).slice(2);
       var head = '--' + boundary + '\r\n' +
         'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
@@ -642,7 +750,6 @@
         headers: { 'Content-Type': 'multipart/related; boundary=' + boundary },
         body: body
       }).then(function (r) { return r.json(); });
-    });
   }
 
   // ---- minimal UI ----------------------------------------------------------
@@ -758,6 +865,9 @@
     onStateChange: onStateChange,
     connect: connect,
     disconnect: disconnect,
+    // Exposed for headless checks of the redirect flow.
+    buildAuthUrl: buildAuthUrl,
+    handleRedirectFragment: handleRedirectFragment,
     listProjects: listProjects,
     saveProject: saveProject,
     loadProject: loadProject,
@@ -778,7 +888,15 @@
     }
   };
 
-  restoreToken();
+  // Returning from the redirect sign-in? Take the token from the
+  // fragment first; only fall back to a saved token when there is none.
+  if (handleRedirectFragment()) {
+    if (tokenValid()) {
+      try { flushDirty().catch(function () {}); } catch (e) {}
+    }
+  } else {
+    restoreToken();
+  }
   // Preload GIS now so the login tap can open the popup synchronously;
   // loading it after the tap gets the popup blocked on phones.
   if (CLIENT_ID) loadGis().catch(function () { /* tap will retry */ });

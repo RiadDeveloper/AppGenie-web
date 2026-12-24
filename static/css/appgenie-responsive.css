@@ -23,6 +23,121 @@
  * the body classes this file keys off.
  */
 
+
+/* ---- Designer layout spec (all widths) ---------------------------
+ * Measured reference layout, own implementation: four white columns
+ * Palette | Viewer | Components | Properties, hairline #E0E0E0,
+ * primary purple #4527A0, selected lavender #D1C4E9. Top bar 36px,
+ * editor toolbar 44px with lavender bottom border and pill buttons,
+ * panel headers 35px with grey 15px titles. Palette 272px total:
+ * 35px category icon rail (selected = lavender pill rounded on the
+ * right, hover widens the rail to show labels) beside the item list;
+ * item rows 41px, 18px icon, 15px label, help circle at the right.
+ * Components 210px, Properties 265px. AppGenie logo/name stay ours.
+ * Phone widths override the column widths below with the inline
+ * collapsible panels; these rules are the shared look. */
+.ode-TopPanel .ode-TopToolbar, .ode-TopToolbar { height: 36px !important; }
+.ya-Toolbar-editor {
+  height: 44px !important;
+  box-sizing: border-box;
+  border-bottom: 1px solid #B39DDB !important;
+  background: #ffffff !important;
+}
+.ya-Toolbar-editor .button-ScreensDropdown-button,
+.ya-Toolbar-editor .button-AddForm-button,
+.ya-Toolbar-editor .button-CopyForm-button,
+.ya-Toolbar-editor .button-RemoveForm-button,
+.ya-Toolbar-editor .button-switchToDesign-button,
+.ya-Toolbar-editor .button-switchToBlocks-button {
+  border-radius: 999px !important;
+}
+.ode-WorkColumns { background: #ffffff; }
+.palette-box-wrapper { width: 272px; border-right: 1px solid #E0E0E0; box-sizing: border-box; }
+.ode-StructureAndAssets { width: 210px; border-left: 1px solid #E0E0E0; box-sizing: border-box; }
+.properties-box-wrapper { width: 265px; border-left: 1px solid #E0E0E0; box-sizing: border-box; }
+.ode-WorkColumns .ode-Box,
+.ode-WorkColumns .ode-PaletteBox {
+  border: none !important;
+  margin-left: 0 !important;
+  box-shadow: none !important;
+  background: #ffffff !important;
+}
+.ode-WorkColumns .ode-Box-content {
+  border: none !important;
+  box-shadow: none !important;
+  background: #ffffff !important;
+}
+.ode-WorkColumns .ode-Box-header,
+.ode-WorkColumns .palette-box-header,
+.ode-WorkColumns .viewer-box-header,
+.ode-WorkColumns .properties-box-header {
+  height: 35px !important;
+  min-height: 35px;
+  box-sizing: border-box;
+  align-items: center;
+  padding: 0 10px !important;
+  border: none !important;
+  border-bottom: 1px solid #E0E0E0 !important;
+  background: #ffffff !important;
+}
+.ode-WorkColumns .ode-Box-header-caption,
+.ode-WorkColumns .palette-box-caption,
+.ode-WorkColumns .properties-box-caption,
+.ode-WorkColumns .viewer-box-caption {
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  line-height: 35px !important;
+  color: #616161 !important;
+  padding: 0 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Palette: 35px category rail + item list filling the rest. */
+.Components_category_panel_list_scroll {
+  width: 35px !important;
+  margin-left: 0 !important;
+  border-right: 1px solid #E0E0E0 !important;
+  background: #ffffff;
+}
+.Components_category_panel_list_scroll:hover { width: 190px !important; }
+.Components_category_panel_list_scroll:hover .Component_category_button { width: 185px !important; }
+.Component_category_button { border-radius: 0 999px 999px 0 !important; }
+.Component_category_selection { background-color: #D1C4E9 !important; }
+.Component_category_selection .Component_category_icon,
+.Component_category_selection .Component_category_name { color: #4527A0 !important; }
+.Category_Details { height: 41px !important; margin-left: 4px !important; }
+.Component_category_icon { font-size: 18px !important; width: 24px !important; height: 24px !important; color: #4527A0; }
+.Components_panel_list { width: auto !important; flex: 1 1 auto; min-width: 0; }
+.ode-SimplePaletteItem {
+  height: 41px;
+  box-sizing: border-box;
+  margin-right: 0 !important;
+  padding: 0 6px 0 10px !important;
+}
+.ode-SimplePaletteItem td { vertical-align: middle !important; }
+.ode-SimplePaletteItem:hover { background-color: #F3EFFF !important; }
+.ode-SimplePaletteItem-Selected { background-color: #D1C4E9 !important; }
+.ode-SimplePaletteItem-icon {
+  height: 18px !important;
+  width: 18px !important;
+  padding: 0 !important;
+  margin: 0 10px 0 0 !important;
+}
+.ode-SimplePaletteItem-caption {
+  font-size: 15px !important;
+  line-height: 41px !important;
+  color: #212121 !important;
+  width: auto !important;
+}
+.ode-SimplePaletteItem-with-subtitle .ode-SimplePaletteItem-caption { line-height: 20px !important; }
+/* Selected component / tree row: lavender, purple text. */
+.ode-WorkColumns .ode-ComponentNameLabel-selected,
+.ode-WorkColumns .gwt-TreeItem-selected {
+  background-color: #D1C4E9 !important;
+  color: #4527A0 !important;
+}
+
 /* Arrow strips exist only in the phone layout below. */
 .ag-panel-arrow { display: none; }
 
@@ -40,11 +155,11 @@
 
   /* ---- editor toolbar: icons only, one row, scrolls if needed --- */
   .ya-Toolbar-editor {
-    height: 40px;
+    height: 44px;
     box-sizing: border-box;
     align-items: center;
     padding: 0 6px;
-    border-bottom: 1px solid #e6e6ee;
+    border-bottom: 1px solid #B39DDB;
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: none;
@@ -101,7 +216,7 @@
    * Open panels share the row by flex-grow instead of fixed widths,
    * so landscape and portrait both divide cleanly with no column
    * cut off at the edge and the Viewer always centred in what is
-   * left. One hairline (#e2e2ea) separates the columns; the boxes'
+   * left. One hairline (#E0E0E0) separates the columns; the boxes'
    * own borders and shadows are removed so lines never double. */
   .ode-WorkColumns {
     overflow: hidden;
@@ -128,9 +243,9 @@
   body.ag-components-open .ode-StructureAndAssets { flex-grow: .95 !important; }
   body.ag-properties-open .properties-box-wrapper { flex-grow: 1.05 !important; }
   /* The separator lives on the panel edge the arrow tab sits on. */
-  .palette-box-wrapper { border-right: 1px solid #e2e2ea; }
+  .palette-box-wrapper { border-right: 1px solid #E0E0E0; }
   .ode-StructureAndAssets,
-  .properties-box-wrapper { border-left: 1px solid #e2e2ea; }
+  .properties-box-wrapper { border-left: 1px solid #E0E0E0; }
   /* Panel content fills its column exactly, no fixed inner width
      clipping or leaving a gap while the column animates. */
   .palette-box-wrapper > *,
@@ -160,21 +275,21 @@
   .ode-WorkColumns .palette-box-header,
   .ode-WorkColumns .viewer-box-header,
   .ode-WorkColumns .properties-box-header {
-    height: 38px !important;
-    min-height: 38px;
+    height: 35px !important;
+    min-height: 35px;
     box-sizing: border-box;
     align-items: center;
     padding: 0 10px !important;
     border: none !important;
-    border-bottom: 1px solid #e6e6ee !important;
-    background: #fbfbfc !important;
+    border-bottom: 1px solid #E0E0E0 !important;
+    background: #ffffff !important;
   }
   .ode-WorkColumns .ode-Box-header-caption,
   .ode-WorkColumns .palette-box-caption,
   .ode-WorkColumns .properties-box-caption {
-    font-size: 14px !important;
+    font-size: 15px !important;
     font-weight: 500 !important;
-    line-height: 38px !important;
+    line-height: 35px !important;
     color: #3c3c46 !important;
     padding: 0 !important;
     max-width: 100%;
@@ -211,9 +326,9 @@
      and soft shadow keep it visible against white. */
   .ag-panel-arrow {
     display: block !important;
-    flex: 0 0 18px;
-    width: 18px;
-    min-width: 18px;
+    flex: 0 0 14px;
+    width: 14px;
+    min-width: 14px;
     align-self: stretch;
     padding: 0;
     margin: 0;
@@ -230,34 +345,34 @@
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: 18px;
-    height: 48px;
+    width: 28px;
+    height: 22px;
     box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #e9e9f0;
-    border: 1px solid #c6c6d2;
+    background: #F5F5F5;
+    border: 1px solid #E0E0E0;
     color: #55555f;
-    font: 700 13px/1 sans-serif;
+    font: 700 12px/1 sans-serif;
     box-shadow: 0 1px 3px rgba(0, 0, 0, .14);
     transition: background .15s ease, color .15s ease;
   }
   /* Tab rounds away from its panel, like Kodular's, and sits flush
      against the separator line on the panel edge. */
+  /* Half-pill overlapping the panel boundary: half on the panel,
+     half on the Viewer side, centred on the separator line. */
   .ag-arrow-left .ag-arrow-handle {
-    left: -1px;
-    border-left: none;
-    border-radius: 0 6px 6px 0;
+    left: -7px;
+    border-radius: 0 999px 999px 0;
   }
   .ag-arrow-right .ag-arrow-handle {
-    right: -1px;
-    border-right: none;
-    border-radius: 6px 0 0 6px;
+    right: -7px;
+    border-radius: 999px 0 0 999px;
   }
   .ag-panel-arrow:hover .ag-arrow-handle,
   .ag-panel-arrow:active .ag-arrow-handle {
-    background: #dbdbe5;
+    background: #EDE7F6;
     color: #2c2c34;
   }
   .ag-panel-arrow:focus-visible { outline: none; }

@@ -40,6 +40,11 @@
 
   /* ---- editor toolbar: icons only, one row, scrolls if needed --- */
   .ya-Toolbar-editor {
+    height: 40px;
+    box-sizing: border-box;
+    align-items: center;
+    padding: 0 6px;
+    border-bottom: 1px solid #e6e6ee;
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: none;
@@ -86,65 +91,130 @@
   /* ---- work columns: inline collapsible panels ------------------
    * Kodular-style, exactly as the reference videos show: the panels
    * sit IN the row beside the Viewer, never over it. Each panel has
-   * a narrow arrow strip on its edge (added by
+   * a small arrow tab on its edge (added by
    * appgenie-responsive.js, in flow inside .ode-WorkColumns).
    * Tapping the arrow collapses the panel to nothing and the Viewer
    * takes the space; tapping again brings the panel back and the
    * Viewer shrinks. No overlay, no backdrop, no floating tabs.
-   * Panels are independent: opening one never closes another. */
-  .ode-WorkColumns { overflow: hidden; }
+   * Panels are independent: opening one never closes another.
+   *
+   * Open panels share the row by flex-grow instead of fixed widths,
+   * so landscape and portrait both divide cleanly with no column
+   * cut off at the edge and the Viewer always centred in what is
+   * left. One hairline (#e2e2ea) separates the columns; the boxes'
+   * own borders and shadows are removed so lines never double. */
+  .ode-WorkColumns {
+    overflow: hidden;
+    gap: 0;
+    background: #ffffff;
+    align-items: stretch;
+  }
   .viewer-box-wrapper {
     min-width: 0 !important;
-    flex: 1 1 auto !important;
+    flex: 1.55 1 0 !important;
   }
-  .viewer-box-body { padding: 4px !important; }
-
   .palette-box-wrapper,
   .ode-StructureAndAssets,
   .properties-box-wrapper {
-    flex: 0 0 auto !important;
+    flex: 0 1 0 !important;
     width: 0 !important;
     min-width: 0 !important;
-    max-width: min(42vw, 220px);
+    max-width: 232px;
     overflow: hidden;
-    transition: width .28s ease;
+    box-sizing: border-box;
+    transition: flex-grow .25s ease;
   }
-  body.ag-palette-open .palette-box-wrapper,
-  body.ag-components-open .ode-StructureAndAssets,
-  body.ag-properties-open .properties-box-wrapper {
-    /* All three panels start open, so each stays narrower than
-       before; the Viewer keeps usable room beside them. */
-    width: min(42vw, 220px) !important;
-  }
-  /* Panel content keeps its natural width while the column animates,
-     so it slides instead of squashing. */
+  body.ag-palette-open .palette-box-wrapper { flex-grow: 1 !important; }
+  body.ag-components-open .ode-StructureAndAssets { flex-grow: .95 !important; }
+  body.ag-properties-open .properties-box-wrapper { flex-grow: 1.05 !important; }
+  /* The separator lives on the panel edge the arrow tab sits on. */
+  .palette-box-wrapper { border-right: 1px solid #e2e2ea; }
+  .ode-StructureAndAssets,
+  .properties-box-wrapper { border-left: 1px solid #e2e2ea; }
+  /* Panel content fills its column exactly, no fixed inner width
+     clipping or leaving a gap while the column animates. */
   .palette-box-wrapper > *,
   .ode-StructureAndAssets > *,
   .properties-box-wrapper > * {
-    width: min(42vw, 220px);
-    min-width: min(42vw, 220px);
+    width: 100%;
+    min-width: 0;
     height: 100%;
+    box-sizing: border-box;
   }
-  .ode-StructureAndAssets > * { flex: 1 1 0; min-height: 0; }
-  .properties-box-caption { max-width: 220px; }
+  .ode-StructureAndAssets > * { flex: 1 1 0; min-height: 0; height: auto; }
 
-  /* Phone mock: never wider than the screen. */
-  .ode-SimpleMockForm { max-width: calc(100vw - 24px); }
+  /* One clean column look: no box borders, shadows or watermark,
+     every header the same height on the same baseline. */
+  .ode-WorkColumns .ode-Box,
+  .ode-WorkColumns .ode-PaletteBox {
+    border: none !important;
+    margin-left: 0 !important;
+    box-shadow: none !important;
+  }
+  .ode-WorkColumns .ode-Box-content {
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+  .ode-WorkColumns .ode-Box-header,
+  .ode-WorkColumns .palette-box-header,
+  .ode-WorkColumns .viewer-box-header,
+  .ode-WorkColumns .properties-box-header {
+    height: 38px !important;
+    min-height: 38px;
+    box-sizing: border-box;
+    align-items: center;
+    padding: 0 10px !important;
+    border: none !important;
+    border-bottom: 1px solid #e6e6ee !important;
+    background: #fbfbfc !important;
+  }
+  .ode-WorkColumns .ode-Box-header-caption,
+  .ode-WorkColumns .palette-box-caption,
+  .ode-WorkColumns .properties-box-caption {
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    line-height: 38px !important;
+    color: #3c3c46 !important;
+    padding: 0 !important;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ode-WorkColumns .Component_Rename_Button,
+  .ode-WorkColumns .Component_Delete_Button {
+    padding: 6px !important;
+    background: transparent !important;
+  }
 
-  /* Kodular-style arrow tab on each panel's edge: a small grey
-     rounded tab at mid height with a chevron in it. No coloured
-     strip. The tab rides the panel edge; closed, it is all that
-     remains of the panel, so it must stay clearly visible and easy
-     to tap in both states - a phone in desktop-site mode scales
-     the page down, so the tab is sized generously (30px wide,
-     88px tall) with a mid-grey fill that reads against white. */
+  /* Even body padding in every column. */
+  .ode-WorkColumns .palette-box-body { padding: 2px 0 8px !important; }
+  .ode-WorkColumns .properties-box-body { padding: 10px !important; }
+  .ode-WorkColumns .source-structure-box-body,
+  .ode-WorkColumns .asset-list-box-body { padding: 8px !important; }
+  .viewer-box-body { padding: 12px 8px !important; }
+
+  /* Phone mock: centred in the Viewer, never wider than the screen. */
+  .ode-SimpleMockForm {
+    max-width: calc(100vw - 24px);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Kodular-style arrow tab on each panel's edge: a small light-grey
+     rounded tab (18px wide, 48px tall) at mid height with a small
+     chevron, sitting flush on the panel's separator line. The
+     button strip itself runs the full column height, so the tap
+     target stays generous even though the visible tab is small;
+     closed, the tab is all that remains of the panel and its border
+     and soft shadow keep it visible against white. */
   .ag-panel-arrow {
     display: block !important;
-    flex: 0 0 30px;
-    width: 30px;
-    min-width: 30px;
+    flex: 0 0 18px;
+    width: 18px;
+    min-width: 18px;
     align-self: stretch;
-    min-height: 160px;
     padding: 0;
     margin: 0;
     border: none;
@@ -160,37 +230,35 @@
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: 30px;
-    height: 88px;
+    width: 18px;
+    height: 48px;
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #c9c9d6;
-    border: 1px solid #9494a6;
-    color: #26262f;
-    font: 700 22px/1 sans-serif;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, .28);
+    background: #e9e9f0;
+    border: 1px solid #c6c6d2;
+    color: #55555f;
+    font: 700 13px/1 sans-serif;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .14);
     transition: background .15s ease, color .15s ease;
   }
-  /* Tab rounds away from its panel, like Kodular's. */
+  /* Tab rounds away from its panel, like Kodular's, and sits flush
+     against the separator line on the panel edge. */
   .ag-arrow-left .ag-arrow-handle {
-    left: 0;
+    left: -1px;
     border-left: none;
-    border-radius: 0 10px 10px 0;
+    border-radius: 0 6px 6px 0;
   }
   .ag-arrow-right .ag-arrow-handle {
-    right: 0;
+    right: -1px;
     border-right: none;
-    border-radius: 10px 0 0 10px;
+    border-radius: 6px 0 0 6px;
   }
   .ag-panel-arrow:hover .ag-arrow-handle,
   .ag-panel-arrow:active .ag-arrow-handle {
-    background: #b4b4c6;
-    color: #17171f;
-  }
-  .ag-panel-arrow.ag-open .ag-arrow-handle {
-    background: #bcbccb;
-    color: #26262f;
+    background: #dbdbe5;
+    color: #2c2c34;
   }
   .ag-panel-arrow:focus-visible { outline: none; }
   .ag-panel-arrow:focus-visible .ag-arrow-handle {

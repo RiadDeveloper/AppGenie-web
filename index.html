@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<!--
+  AppGenie static host page.
+
+  This is index.jsp with everything server-side taken out: no login
+  redirect, no analytics flag, no locale/hash lookup. It is what GitHub
+  Pages serves, so every path here is relative (the site lives under
+  /AppGenie-web/, not at the domain root).
+
+  Where the pieces come from (see pages/package.sh):
+    ode/ode.nocache.js        GWT compile (ant YaClientApp, local.services)
+    ode/messages.nocache.js   blocklyeditor translations (English)
+    ode/aiblockly.nocache.js  blocklyeditor bundle (blockly-all.js)
+    ode/cdnok.js              appengine/extra/cdnok.js
+    static/                   war/static plus lib copies (leaflet,
+                              font-awesome, closure-compiler, blockly media)
+-->
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Title is set at runtime. -->
+  <title>AppGenie</title>
+  <link rel="icon" href="favicon.ico">
+  <link type="text/css" rel="stylesheet" href="static/css/gwt.css">
+  <link type="text/css" rel="stylesheet" href="static/css/blockly.css">
+  <link type="text/css" rel="stylesheet" href="static/css/ai2blockly.css">
+  <link type="text/css" rel="stylesheet" href="static/font-awesome/css/font-awesome.min.css">
+  <link type="text/css" rel="stylesheet" href="static/leaflet/leaflet.css">
+  <link type="text/css" rel="stylesheet" href="static/leaflet/leaflet.toolbar.css">
+  <link type="text/css" rel="stylesheet" href="static/leaflet/leaflet-vector-markers.css">
+  <link type="text/css" rel="stylesheet" href="static/css/Ya.css">
+  <link type="text/css" rel="stylesheet" href="static/css/android_holo.css">
+  <link type="text/css" rel="stylesheet" href="static/css/android_material.css">
+  <link type="text/css" rel="stylesheet" href="static/css/iOS.css">
+  <link type="text/css" rel="stylesheet" href="static/css/DarkTheme.css">
+  <link type="text/css" rel="stylesheet" href="static/css/fonts.css">
+  <link type="text/css" rel="stylesheet" href="static/css/nano.min.css">
+  <link type="text/css" rel="stylesheet" href="static/css/all.css">
+  <link type="text/css" rel="stylesheet" href="static/css/all.min.css">
+  <link type="text/css" rel="stylesheet" href="static/css/mit_app_inventor.css">
+  <noscript>
+    <div class="floatingBox">
+      <h2>AppGenie needs JavaScript enabled to run.</h2>
+    </div>
+  </noscript>
+  <script type="text/javascript" src="ode/messages.nocache.js"></script>
+  <!-- Runtime config first, then Drive sync; both before the GWT app.
+       The Google client ID and the build proxy URL are pasted into
+       appgenie-config.js in the deployed site, no recompile needed. -->
+  <script type="text/javascript" src="static/js/appgenie-config.js"></script>
+  <script type="text/javascript" src="static/js/appgenie-drive.js"></script>
+  <!-- Build client (hf-buildserver/frontend/build-client.js). It is an
+       ES module, so it is imported and put on window for the GWT side
+       (LocalProjectService.build) to call. -->
+  <script type="module">
+    import * as AppGenieBuild from './static/js/build-client.js';
+    window.AppGenieBuild = AppGenieBuild;
+  </script>
+  <style>
+    html, body { max-width: 100%; overflow-x: hidden; }
+    img { max-width: 100%; }
+    @media (max-width: 700px) {
+      .gwt-DialogBox { max-width: 94vw !important; }
+    }
+  </style>
+</head>
+
+<body class="gwt-bodyRob">
+  <div class="floatingBox" style="display:none" id="unsupported">
+    <h2>Your browser might not be compatible.</h2>
+    To use AppGenie, you must use a compatible browser.<br>
+    Currently the supported browsers are:
+    <ul>
+      <li>Google Chrome 55+</li>
+      <li>Safari 11+</li>
+      <li>Firefox 52+</li>
+    </ul>
+  </div>
+  <script src="static/js/tutorial.js"></script>
+  <script type="text/javascript" src="static/closure-compiler/base.js"></script>
+  <script type="text/javascript" src="ode/aiblockly.nocache.js"></script>
+  <script type="text/javascript" src="static/js/scroll-options-6.0.16.min.js"></script>
+  <script type="text/javascript" src="static/js/workspace-search-9.1.10.min.js"></script>
+  <script type="text/javascript" src="static/js/block-dynamic-connection-0.7.16.min.js"></script>
+  <script type="text/javascript" src="static/js/pickr.min.js"></script>
+  <script type="text/javascript" src="static/js/workspace-multiselect-pr134-c630b72.min.js"></script>
+  <script type="text/javascript" src="static/js/keyboard-navigation-0.7.0.min.js"></script>
+  <script type="text/javascript" src="ode/cdnok.js"></script>
+  <script type="text/javascript" src="static/js/jszip.min.js"></script>
+  <script type="text/javascript" src="ode/ode.nocache.js"></script>
+  <script type="text/javascript" src="static/js/blockly-field-colour-5.0.19.min.js"></script>
+  <script type="text/javascript">
+    // Register FieldColour plugin for Blockly v11 compatibility
+    if (typeof window.registerFieldColour === 'function') {
+      window.registerFieldColour();
+    } else if (typeof registerFieldColour === 'function') {
+      registerFieldColour();
+    }
+
+    // Make FieldColour available as Blockly.FieldColour
+    if (typeof window.FieldColour === 'function') {
+      Blockly.FieldColour = window.FieldColour;
+    }
+  </script>
+  <script src="static/leaflet/leaflet.js"></script>
+  <script src="static/leaflet/leaflet.toolbar.js"></script>
+  <script src="static/leaflet/leaflet-vector-markers.min.js"></script>
+  <script src="static/leaflet/leaflet-imgicon.js"></script>
+  <script src="static/leaflet/Path.Drag.js"></script>
+  <script src="static/leaflet/Leaflet.Editable.js"></script>
+  <script src="static/leaflet/leaflet.geometryutil.js"></script>
+  <script src="static/leaflet/leaflet.snap.js"></script>
+  <script>
+    if (window.navigator.userAgent.indexOf("MSIE") != -1) {
+      document.getElementById("unsupported").style.display = 'block';
+    }
+  </script>
+</body>
+
+</html>

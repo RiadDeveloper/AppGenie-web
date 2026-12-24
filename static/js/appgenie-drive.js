@@ -169,8 +169,17 @@
       error_callback: function (err) {
         var pending = pendingTokenRequest;
         pendingTokenRequest = null;
-        setState(accessToken ? 'expired' : 'disconnected',
-          'Google sign-in popup was closed or blocked. Try again.');
+        // Phone browsers block the popup when it does not open straight
+        // from the tap. Say exactly what to do, and make the next tap
+        // show the account chooser so it cannot fail silently.
+        nextPrompt = 'select_account';
+        var blocked = err && err.type === 'popup_failed_to_open';
+        setState(accessToken ? 'expired' : 'disconnected', blocked
+          ? 'The Google sign-in window did not open. Allow pop-ups ' +
+            'for this site in your browser settings, then tap ' +
+            '"Sign in with Google" again.'
+          : 'Google sign-in was closed before finishing. ' +
+            'Tap "Sign in with Google" again to continue.');
         if (pending) pending.reject(new Error(
           (err && err.type) || 'sign-in popup error'));
       }
@@ -180,19 +189,44 @@
 
   // Must be called from a user gesture (button click) — GIS popup rules.
   // prompt:'' skips account chooser/consent when already granted, which is
-  // what makes Reconnect a single click most of the time.
+  // what makes Reconnect a single click most of the time. After a blocked
+  // or closed popup the next tap uses select_account instead.
+  var nextPrompt = '';
   function connect() {
     if (!CLIENT_ID) {
       return Promise.reject(new Error(
         'Google Drive is not configured yet (no client ID).'));
     }
     if (tokenValid()) return Promise.resolve(accessToken);
-    setState('connecting');
-    return loadGis().then(function () {
+    // Phone Chrome only allows the popup when it opens synchronously
+    // inside the tap. Loading the GIS script after the tap (the old
+    // flow) loses that gesture and the popup is silently blocked, so
+    // the script is preloaded at page load and the request is made
+    // right here, with no await in between.
+    if (window.google && window.google.accounts) {
+      setState('connecting');
       return new Promise(function (resolve, reject) {
         pendingTokenRequest = { resolve: resolve, reject: reject };
-        ensureTokenClient().requestAccessToken({ prompt: '' });
+        try {
+          var prompt = nextPrompt;
+          nextPrompt = '';
+          ensureTokenClient().requestAccessToken({ prompt: prompt });
+        } catch (e) {
+          pendingTokenRequest = null;
+          setState('disconnected',
+            'Google sign-in could not start (' + e.message + '). ' +
+            'Tap "Sign in with Google" again.');
+          reject(e);
+        }
       });
+    }
+    // GIS not loaded yet (slow network): load it now and ask for one
+    // more tap, which will then open the popup inside the gesture.
+    setState('connecting');
+    return loadGis().then(function () {
+      setState('disconnected',
+        'Google sign-in is ready. Tap "Sign in with Google" again.');
+      throw new Error('gis just loaded, tap again');
     }).catch(function (e) {
       if (state === 'connecting') setState('disconnected', e.message);
       throw e;
@@ -697,6 +731,13 @@
     if (gate) {
       var signedIn = state === 'connected' || state === 'syncing';
       gate.style.display = signedIn ? 'none' : 'flex';
+      var loginBtn = gate.querySelector('#appgenie-google-login');
+      if (loginBtn) {
+        loginBtn.textContent = state === 'connecting'
+          ? 'Connecting…' : (message && state !== 'connected'
+            ? 'Try again: Sign in with Google' : 'Sign in with Google');
+        loginBtn.disabled = state === 'connecting';
+      }
       var loginStatus = gate.querySelector('#appgenie-login-status');
       if (loginStatus) {
         loginStatus.textContent = state === 'connecting'
@@ -738,6 +779,9 @@
   };
 
   restoreToken();
+  // Preload GIS now so the login tap can open the popup synchronously;
+  // loading it after the tap gets the popup blocked on phones.
+  if (CLIENT_ID) loadGis().catch(function () { /* tap will retry */ });
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', ensureUi);
   } else {

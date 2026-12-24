@@ -3,7 +3,7 @@
  *
  * On phone-sized screens the Designer's side panels collapse
  * inline, Kodular-style (see appgenie-responsive.css): Palette on
- * the left, Components / Properties / AI Agent on the right, each
+ * the left, Components / Properties on the right, each
  * with a narrow arrow strip on its edge, in the row itself. This
  * script inserts those arrow strips next to their panels inside
  * .ode-WorkColumns and toggles the body classes the CSS keys off.
@@ -24,9 +24,9 @@
     { id: 'components', label: 'All Components', selector: '.ode-StructureAndAssets',
       after: false, openArrow: '‹', closeArrow: '›' },
     { id: 'properties', label: 'Properties', selector: '.properties-box-wrapper',
-      after: false, openArrow: '‹', closeArrow: '›' },
-    { id: 'agent', label: 'AI Agent', selector: '.agent-chat-panel-wrapper',
       after: false, openArrow: '‹', closeArrow: '›' }
+    // No AI Agent panel: AI is not wired up yet, so the panel and
+    // its arrow tab stay hidden (see appgenie-responsive.css).
   ];
 
   // Same query as appgenie-responsive.css. Width alone misses phones
@@ -43,6 +43,15 @@
       if (p.id !== except) {
         document.body.classList.remove('ag-' + p.id + '-open');
       }
+    });
+    syncArrows();
+  }
+
+  // A freshly opened project starts with every panel open. The
+  // user collapses what they do not need; nothing starts hidden.
+  function openAll() {
+    PANELS.forEach(function (p) {
+      document.body.classList.add('ag-' + p.id + '-open');
     });
     syncArrows();
   }
@@ -98,12 +107,32 @@
       } else {
         panel.parentElement.insertBefore(arrow, panel);
       }
+      // A panel that has just appeared (editor just built for a
+      // newly opened project) starts open.
+      document.body.classList.add('ag-' + p.id + '-open');
     });
     syncArrows();
   }
 
+  // Opening another project may reuse the editor DOM, so no new
+  // arrow is inserted then. Watch the project name in the editor
+  // toolbar instead: a different name means a different project
+  // just opened, and its panels start open again.
+  var lastProject = null;
+  function watchProject() {
+    var label = document.querySelector(
+      '.ya-Toolbar-editor .ya-ProjectName');
+    var name = label ? label.textContent.trim() : '';
+    if (!name) return;
+    if (lastProject !== null && name !== lastProject && isPhone()) {
+      openAll();
+    }
+    lastProject = name;
+  }
+
   function refresh() {
     ensureArrows();
+    watchProject();
     if (!isPhone()) closeAll(null);
   }
 

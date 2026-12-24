@@ -10,9 +10,13 @@
  *
  * The Designer keeps its desktop columns on wide screens. On a phone
  * the side panels collapse inline, Kodular-style: Palette on the
- * left, Components / Properties / AI Agent on the right, each with a
+ * left, Components / Properties on the right, each with a
  * small arrow strip on its edge. Arrow tap collapses the panel and
  * the Viewer takes the space; tap again and the panel returns.
+ * A newly opened project starts with every panel open.
+ *
+ * The AI Agent panel is hidden everywhere for now: AI is not wired
+ * up yet, so neither the panel nor its arrow tab shows.
  *
  * Everything here is scoped to the media query, so desktop layout is
  * untouched. appgenie-responsive.js adds the arrow strips and toggles
@@ -21,6 +25,9 @@
 
 /* Arrow strips exist only in the phone layout below. */
 .ag-panel-arrow { display: none; }
+
+/* AI Agent: hidden until AI is actually connected. */
+.agent-chat-panel-wrapper, #aiConsolePanel { display: none !important; }
 
 @media (max-width: 1100px), (pointer: coarse) and (max-width: 1400px) {
 
@@ -94,36 +101,32 @@
 
   .palette-box-wrapper,
   .ode-StructureAndAssets,
-  .properties-box-wrapper,
-  .agent-chat-panel-wrapper {
+  .properties-box-wrapper {
     flex: 0 0 auto !important;
     width: 0 !important;
     min-width: 0 !important;
-    max-width: min(60vw, 260px);
+    max-width: min(42vw, 220px);
     overflow: hidden;
     transition: width .28s ease;
   }
   body.ag-palette-open .palette-box-wrapper,
   body.ag-components-open .ode-StructureAndAssets,
-  body.ag-properties-open .properties-box-wrapper,
-  body.ag-agent-open .agent-chat-panel-wrapper {
-    width: min(60vw, 260px) !important;
+  body.ag-properties-open .properties-box-wrapper {
+    /* All three panels start open, so each stays narrower than
+       before; the Viewer keeps usable room beside them. */
+    width: min(42vw, 220px) !important;
   }
   /* Panel content keeps its natural width while the column animates,
      so it slides instead of squashing. */
   .palette-box-wrapper > *,
   .ode-StructureAndAssets > *,
-  .properties-box-wrapper > *,
-  .agent-chat-panel-wrapper > * {
-    width: min(60vw, 260px);
-    min-width: min(60vw, 260px);
+  .properties-box-wrapper > * {
+    width: min(42vw, 220px);
+    min-width: min(42vw, 220px);
     height: 100%;
   }
   .ode-StructureAndAssets > * { flex: 1 1 0; min-height: 0; }
   .properties-box-caption { max-width: 220px; }
-
-  /* AI console strip has no room on a phone. */
-  #aiConsolePanel { display: none !important; }
 
   /* Phone mock: never wider than the screen. */
   .ode-SimpleMockForm { max-width: calc(100vw - 24px); }

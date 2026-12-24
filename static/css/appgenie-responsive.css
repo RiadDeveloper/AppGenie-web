@@ -1,0 +1,207 @@
+/*
+ * AppGenie phone layout (<= 768px).
+ *
+ * The Designer keeps its desktop columns on wide screens. On a phone
+ * the Viewer takes the whole width and the side panels become drawers:
+ * Palette slides in from the left, Components / Properties / AI Agent
+ * slide in from the right, each opened and closed with the small arrow
+ * tab on the screen edge (the pattern phone builders use: open a
+ * panel, work, close it, the Viewer gets its space back).
+ *
+ * Everything here is scoped to the media query, so desktop layout is
+ * untouched. appgenie-responsive.js adds the arrow tabs and toggles
+ * the body classes this file keys off.
+ */
+
+@media (max-width: 768px) {
+
+  /* ---- frame ---------------------------------------------------- */
+  .ode-DeckPanel { padding: 0; }
+  .ode-TopPanel .ode-TopToolbar, .ode-TopToolbar { height: 42px; gap: 2px; }
+  .ode-BrandLogoWrapper { padding-left: 8px; padding-right: 2px; }
+  .ode-TopPanelAccount { padding-right: 6px; }
+  .ode-TopPanelLinks { gap: 2px; }
+
+  /* ---- editor toolbar: icons only, one row, scrolls if needed --- */
+  .ya-Toolbar-editor {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ya-Toolbar-editor::-webkit-scrollbar { display: none; }
+  .ya-Toolbar-editor .left,
+  .ya-Toolbar-editor .center,
+  .ya-Toolbar-editor .right {
+    flex: 0 0 auto !important;
+    gap: 2px;
+  }
+  .ya-Toolbar-editor .ya-ProjectName {
+    max-width: 96px;
+    margin-right: 4px !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15px !important;
+  }
+  /* Screen buttons keep their icon, drop the words. */
+  .ya-Toolbar-editor .button-ScreensDropdown-button .btn-label,
+  .ya-Toolbar-editor .button-AddForm-button .btn-label,
+  .ya-Toolbar-editor .button-CopyForm-button .btn-label,
+  .ya-Toolbar-editor .button-RemoveForm-button .btn-label,
+  .ya-Toolbar-editor .button-switchToDesign-button .btn-label,
+  .ya-Toolbar-editor .button-switchToBlocks-button .btn-label {
+    display: none !important;
+  }
+  .ya-Toolbar .left { min-width: 0; }
+  .ya-Toolbar .right { min-width: 0; }
+
+  /* Dashboard toolbar wraps instead of squeezing. */
+  .ya-Toolbar-dashboard {
+    flex-wrap: wrap;
+    height: auto !important;
+    padding: 6px 8px !important;
+    row-gap: 6px;
+  }
+  .ya-Toolbar-dashboard .left,
+  .ya-Toolbar-dashboard .center,
+  .ya-Toolbar-dashboard .right { flex: 1 1 auto; }
+
+  /* ---- work columns: Viewer full width, panels are drawers ------ */
+  .ode-WorkColumns { overflow: hidden; }
+  .viewer-box-wrapper {
+    min-width: 0 !important;
+    width: 100% !important;
+    flex: 1 1 auto !important;
+  }
+  .viewer-box-body { padding: 4px !important; }
+
+  .palette-box-wrapper,
+  .ode-StructureAndAssets,
+  .properties-box-wrapper,
+  .agent-chat-panel-wrapper {
+    position: fixed !important;
+    top: 0;
+    bottom: 0;
+    height: 100dvh !important;
+    width: min(84vw, 320px) !important;
+    max-width: 320px;
+    z-index: 90000;
+    background: #fff;
+    box-shadow: 0 0 28px rgba(30, 20, 70, .35);
+    transition: transform .28s ease;
+    will-change: transform;
+  }
+  .palette-box-wrapper {
+    left: 0;
+    transform: translateX(-106%);
+  }
+  .ode-StructureAndAssets,
+  .properties-box-wrapper,
+  .agent-chat-panel-wrapper {
+    right: 0;
+    transform: translateX(106%);
+  }
+  body.ag-palette-open .palette-box-wrapper { transform: translateX(0); }
+  body.ag-components-open .ode-StructureAndAssets { transform: translateX(0); }
+  body.ag-properties-open .properties-box-wrapper { transform: translateX(0); }
+  body.ag-agent-open .agent-chat-panel-wrapper { transform: translateX(0); }
+
+  /* Drawer inner boxes fill the drawer. */
+  .palette-box-wrapper > *,
+  .properties-box-wrapper > *,
+  .agent-chat-panel-wrapper > * { height: 100%; }
+  .ode-StructureAndAssets > * { flex: 1 1 0; min-height: 0; }
+  .properties-box-caption { max-width: 220px; }
+
+  /* AI console strip has no room on a phone. */
+  #aiConsolePanel { display: none !important; }
+
+  /* Phone mock: never wider than the screen. */
+  .ode-SimpleMockForm { max-width: calc(100vw - 24px); }
+
+  /* ---- edge arrow tabs (added by appgenie-responsive.js) -------- */
+  .ag-edge-tab {
+    position: fixed;
+    z-index: 90001;
+    width: 26px;
+    min-height: 76px;
+    padding: 8px 0;
+    border: none;
+    background: #5c4a9c;
+    color: #fff;
+    font: 600 11px/1.25 sans-serif;
+    letter-spacing: .04em;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(30, 20, 70, .35);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: left .28s ease, right .28s ease, background .2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ag-edge-tab .ag-edge-arrow { font-size: 16px; line-height: 1; }
+  .ag-edge-tab .ag-edge-label {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+  }
+  .ag-edge-tab-left {
+    left: 0;
+    top: 42%;
+    transform: translateY(-50%);
+    border-radius: 0 12px 12px 0;
+  }
+  .ag-edge-tab-right {
+    right: 0;
+    border-radius: 12px 0 0 12px;
+  }
+  .ag-edge-tab[data-panel="components"] { top: 34%; transform: translateY(-50%); }
+  .ag-edge-tab[data-panel="properties"] { top: 56%; transform: translateY(-50%); }
+  .ag-edge-tab[data-panel="agent"] { top: 78%; transform: translateY(-50%); }
+
+  /* When its drawer is open the tab rides the drawer's edge and the
+     arrow points back, so the same tap closes it. */
+  body.ag-palette-open .ag-edge-tab-left { left: min(84vw, 320px); }
+  body.ag-components-open .ag-edge-tab[data-panel="components"],
+  body.ag-properties-open .ag-edge-tab[data-panel="properties"],
+  body.ag-agent-open .ag-edge-tab[data-panel="agent"] {
+    right: min(84vw, 320px);
+  }
+  .ag-edge-tab.ag-open { background: #463a7d; }
+
+  /* Dimmed backdrop behind an open drawer; tap closes. */
+  .ag-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 89999;
+    background: rgba(20, 14, 45, .45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .28s ease;
+  }
+  body.ag-palette-open .ag-scrim,
+  body.ag-components-open .ag-scrim,
+  body.ag-properties-open .ag-scrim,
+  body.ag-agent-open .ag-scrim {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Tabs only make sense inside the editor; the JS hides them on the
+     project list and while the login gate is up. */
+  .ag-edge-tab.ag-hidden, .ag-scrim.ag-hidden { display: none !important; }
+
+  /* ---- project list, dialogs, menus ------------------------------ */
+  .ode-ProjectTable .ode-ProjectRowList .ode-ProjectRow-cover {
+    width: 100% !important;
+  }
+  .gwt-DialogBox, .ode-DialogBox {
+    max-width: 94vw !important;
+    box-sizing: border-box;
+  }
+  .gwt-DialogBox table, .ode-DialogBox table { max-width: 94vw; }
+  .gwt-PopupPanel { max-width: 96vw; }
+  input, textarea, select { font-size: 16px; } /* stop iOS zoom-on-focus */
+}
